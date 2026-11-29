@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalIssue</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F5F1;--card:#FFFFFF;--ink:#15211C;--muted:#55635D;--line:#D9E0DA;--field:#B9C5BD;--moss:#2D6A4F;--moss-deep:#1B4332;--ember:#B5461C;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:720px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;color:var(--moss-deep);text-decoration:none;display:flex;gap:8px;align-items:center}
+.brand svg{width:24px;height:24px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--moss)}
+main{max-width:720px;margin:0 auto;padding:24px 18px 90px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:8px 0 12px;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:8px 0}
+.lead,.muted{color:var(--muted)}
+.muted{font-size:15px}
+.hero p{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:700;margin-top:4px}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:8px 0}
+.check input{width:22px;height:22px;margin:4px 0 0;flex:none}
+input,textarea,select{font:inherit;width:100%;padding:12px 14px;border:1.5px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);margin:6px 0 16px}
+input.big{font-size:19px;padding:16px}
+input[type=file]{padding:10px;border-style:dashed}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #8FC3A5;outline-offset:2px}
+button,.button{font:inherit;font-weight:700;min-height:48px;padding:12px 18px;border-radius:10px;border:2px solid var(--moss);background:var(--moss);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost{background:transparent;color:var(--moss-deep)}
+button.primary{width:100%;margin-top:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.inline{display:flex;gap:10px;flex-wrap:wrap}
+.inline input{flex:1;min-width:200px;margin:6px 0 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.chip{min-height:40px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--field);background:#fff;color:var(--ink);font-weight:400}
+.chip.on{background:var(--moss-deep);border-color:var(--moss-deep);color:#fff}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row-item{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row-item:last-child{border-bottom:0}
+.row-item:hover{background:#F7FAF8}
+.row-item.static{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
+.row-title{font-weight:700;font-size:18px}
+.row-meta{color:var(--muted);font-size:15px}
+.status{font-size:15px;margin-top:4px}
+.urgent{color:var(--ember);font-weight:700;font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.timeline{list-style:none;margin:8px 0;padding:0 0 0 4px;border-left:3px solid var(--line)}
+.timeline li{position:relative;padding:0 0 16px 20px;display:flex;flex-direction:column}
+.timeline li::before{content:"";position:absolute;left:-9px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--moss)}
+.timeline time{color:var(--muted);font-size:14px}
+.photo{max-width:100%;border-radius:12px;margin:8px 0}
+.notice{background:#FBE9E3;color:#7A2A10;border-radius:10px;padding:14px;margin:12px 0}
+.empty{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+fieldset.answer{border:0;padding:0;margin:0 0 12px}
+fieldset.answer legend{font-weight:700;margin-bottom:6px}
+.match{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.match button{margin-top:4px}
+#map{height:460px;border-radius:14px;border:1px solid var(--line);margin:16px 0}
+#pickmap{height:280px;border-radius:14px;border:1px solid var(--line);margin:8px 0 12px}
+#toast{z-index:2000;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--moss-deep);color:#fff;padding:12px 18px;border-radius:10px;max-width:90%;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#toast[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fine{font-size:14px;margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>LocalIssue</a>
+    <nav><a href="#browse">Reports</a><a href="#report">Report a problem</a><a href="#map">Map</a><a href="#mod">Moderator</a></nav>
+  </div>
+</header>
+<main id="main"></main>
+<div id="toast" hidden role="status"></div>
+<script>
+const DEMO={lat:40,lng:-75};
+const OFFICIAL={name:'City road and utilities helpline',url:'https://example.gov/report',note:'Demo link. Replace it with your city’s real reporting page before sharing.'};
+const CATS={
+  pothole:{label:'Pothole',q:'Does it block traffic or a bike lane?',kw:/pothole|hole|crater/i},
+  streetlight:{label:'Streetlight out',q:'Is the spot dark at night?',kw:/light|lamp|dark|pole/i},
+  leak:{label:'Water leak',q:'Is water still flowing?',kw:/water|leak|pipe|burst|flood/i}
+};
+const $=id=>document.getElementById(id);
+const main=$('main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<2)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d===1?'yesterday':d+' days ago'};
+let reports=[],filt='all',draft={loc:null,photo:''},modToken='';
+
+/* Talk to the server */
+async function api(path,opts={}){
+  const res=await fetch(path,{method:opts.method||'GET',headers:{'Content-Type':'application/json',...(opts.headers||{})},body:opts.body?JSON.stringify(opts.body):undefined});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||'Something went wrong. Please try again.');
+  return data;
+}
+async function refresh(){reports=await api('/api/reports')}
+function put(r){const i=reports.findIndex(x=>x.id===r.id);if(i>=0)reports[i]=r;else reports.unshift(r)}
+async function act(id,action,text){const r=await api(`/api/reports/${id}/actions`,{method:'POST',body:{action,text}});put(r);return r}
+function note(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>t.hidden=true,4000)}
+
+/* Browse and search */
+function browse(){
+  main.innerHTML=`<section class="hero"><h1>What is broken near you?</h1><p>Search first. If someone already reported it, join that report instead of starting a new one.</p>
+  <label class="sr" for="q">Search reports</label>
+  <input id="q" class="big" type="search" placeholder="Try “pothole” or “bus stop”" oninput="list()">
+  <a class="button" href="#report">Report a problem</a></section>
+  <div class="seg" id="chips" role="group" aria-label="Filter by problem type"></div>
+  <div class="rows" id="list"></div>
+  <p class="fine muted">Reported by residents. These are not official city records.</p>`;
+  list();
+}
+function list(){
+  const q=($('q')?.value||'').trim().toLowerCase();
+  const rows=reports.filter(r=>!r.hidden&&(filt==='all'||r.cat===filt)&&(r.title+' '+r.desc).toLowerCase().includes(q));
+  $('chips').innerHTML=['all',...Object.keys(CATS)].map(k=>`<button class="chip${filt===k?' on':''}" aria-pressed="${filt===k}" onclick="setF('${k}')">${k==='all'?'All problems':CATS[k].label}</button>`).join('');
+  $('list').innerHTML=rows.length?rows.map(row).join(''):`<div class="empty"><p>No reports match. Try another word, or report the problem.</p><a class="button" href="#report">Report a problem</a></div>`;
+}
+const row=r=>`<a class="row-item" href="#detail/${r.id}"><span class="row-title">${esc(r.title)}</span><span class="row-meta">${CATS[r.cat].label}, ${ago(r.created)}, ${r.confirms} still see it</span>${r.urgent?'<span class="urgent">Reported as urgent</span>':''}<span class="status">${r.status==='fixed'?'Someone says it is fixed. Not confirmed.':'Open'}</span></a>`;
+function setF(k){filt=k;list()}
+
+/* Guided report */
+function report(){
+  main.innerHTML=`<h1>Report a problem</h1><p class="lead">Describe it in your own words. We will ask one quick question.</p>
+  <form class="panel" onsubmit="event.preventDefault();check()">
+    <label for="desc">What is wrong?</label>
+    <textarea id="desc" rows="3" oninput="guess()" placeholder="For example: a big hole in the road by the school gate"></textarea>
+    <label for="cat">Type of problem</label>
+    <select id="cat" onchange="askQ()"><option value="">Choose one, or we will guess from your words</option>${Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.label}</option>`).join('')}</select>
+    <div id="q"></div>
+    <label for="area">Street or landmark</label>
+    <input id="area" placeholder="For example: Oak Street near number 4">
+    <p class="muted">Tap the map to mark the spot, or use one of the buttons below.</p>
+    <div id="pickmap" role="region" aria-label="Map. Tap where the problem is"></div>
+    <div class="actions"><button type="button" class="ghost" onclick="useLoc(0)">Use my location</button><button type="button" class="ghost" onclick="useLoc(1)">Use demo neighborhood</button></div>
+    <p class="muted" id="locmsg">${draft.loc?'Location set. Rounded to about 100 m.':'We need a location to check for nearby reports.'}</p>
+    <label for="photo">Photo (optional)</label>
+    <input id="photo" type="file" accept="image/*">
+    <label class="check"><input id="blur" type="checkbox"> The photo shows no faces, number plates, or house numbers</label>
+    <label class="check"><input id="shown" type="checkbox"> Show my first name publicly</label>
+    <label for="name">First name (optional)</label>
+    <input id="name" placeholder="Used only if you tick the box above">
+    <button class="primary">Check for similar reports</button>
+  </form>
+  <div id="result"></div>`;
+  initPick();
+}
+let pickObj=null,pickMark=null;
+function initPick(){
+  if(pickObj){pickObj.remove();pickObj=null}
+  pickMark=null;
+  if(!window.L||!$('pickmap'))return;
+  const start=draft.loc||DEMO;
+  pickObj=L.map('pickmap').setView([start.lat,start.lng],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(pickObj);
+  if(draft.loc)placePick(draft.loc.lat,draft.loc.lng);
+  pickObj.on('click',e=>setLoc(e.latlng.lat,e.latlng.lng));
+}
+function placePick(la,ln){
+  if(!pickObj)return;
+  if(pickMark)pickMark.setLatLng([la,ln]);
+  else pickMark=L.circleMarker([la,ln],{radius:10,color:'#fff',weight:2,fillColor:'#B5461C',fillOpacity:1}).addTo(pickObj);
+}
+function setLoc(la,ln){
+  draft.loc={lat:+la.toFixed(3),lng:+ln.toFixed(3)};
+  placePick(draft.loc.lat,draft.loc.lng);
+  $('locmsg').textContent='Location set. Rounded to about 100 m.';
+}
+function guess(){const t=$('desc').value,c=$('cat'),was=c.value;if(!c.value)for(const k in CATS)if(CATS[k].kw.test(t)){c.value=k;break}if(c.value!==was)askQ()}
+function askQ(){const k=$('cat').value;$('q').innerHTML=k?`<fieldset class="answer"><legend>${CATS[k].q}</legend><label class="check"><input type="radio" name="ans" value="yes"> Yes</label><label class="check"><input type="radio" name="ans" value="no"> No or not sure</label></fieldset>`:''}
+function useLoc(demo){
+  const set=(la,ln)=>{setLoc(la,ln);if(pickObj)pickObj.setView([la,ln],16)};
+  if(demo)return set(DEMO.lat,DEMO.lng);
+  if(!navigator.geolocation)return note('This browser cannot share location. Try the demo neighborhood.');
+  navigator.geolocation.getCurrentPosition(p=>set(p.coords.latitude,p.coords.longitude),()=>note('Location was not shared. Try the demo neighborhood.'));
+}
+function readPhoto(f){
+  return new Promise(res=>{
+    if(!f)return res('');
+    const img=new Image();
+    img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.7))};
+    img.onerror=()=>res('');
+    img.src=URL.createObjectURL(f);
+  });
+}
+async function check(){
+  const d={desc:$('desc').value.trim(),cat:$('cat').value,ans:document.querySelector('input[name=ans]:checked')?.value,area:$('area').value.trim(),name:$('name').value.trim(),showName:$('shown').checked};
+  const file=$('photo').files[0];
+  if(!d.desc||!d.cat||!d.ans||!d.area||!draft.loc)return note('Add a description, a type, your yes or no answer, a street or landmark, and a location.');
+  if(file&&!$('blur').checked)return note('Confirm the photo has no faces, number plates, or house numbers, or remove it.');
+  draft.form=d;
+  draft.photo=await readPhoto(file);
+  try{
+    const m=await api('/api/similar',{method:'POST',body:{cat:d.cat,desc:d.desc,lat:draft.loc.lat,lng:draft.loc.lng}});
+    $('result').innerHTML=m.length
+      ?`<section class="panel"><h2>Similar reports nearby</h2><p class="muted">If one of these is your problem, join it. The city sees how many people are affected.</p>${m.map(o=>`<div class="match"><strong>${esc(o.title)}</strong><span class="muted">About ${o.d} m away</span><button onclick="join('${o.id}')">Join this report</button></div>`).join('')}<button class="ghost" onclick="submitNew()">None of these. Submit a new report</button></section>`
+      :`<section class="panel"><h2>No similar reports nearby</h2><button class="primary" onclick="submitNew()">Submit new report</button></section>`;
+    $('result').scrollIntoView({behavior:'smooth'});
+  }catch(e){note(e.message)}
+}
+async function submitNew(){
+  try{
+    const d=draft.form;
+    const r=await api('/api/reports',{method:'POST',body:{...d,urgent:d.ans==='yes',lat:draft.loc.lat,lng:draft.loc.lng,photo:draft.photo}});
+    draft={loc:null,photo:''};
+    put(r);
+    location.hash='detail/'+r.id;
+  }catch(e){note(e.message)}
+}
+async function join(id){
+  try{await act(id,'join');draft={loc:null,photo:''};location.hash='detail/'+id}
+  catch(e){note(e.message)}
+}
+
+/* Report page: details, timeline, next steps */
+function summary(r){return `Problem: ${CATS[r.cat].label}${r.urgent?' (reported as urgent)':''}
+Description: ${r.desc}
+Area: ${r.area}, about ${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}
+First reported: ${new Date(r.created).toLocaleString()}
+Residents who confirmed it: ${r.confirms}. Residents who joined: ${r.joins}.
+Status: prepared in LocalIssue. It has not been submitted to the city.`}
+function detail(id){
+  const r=reports.find(x=>x.id===id);
+  if(!r){location.hash='browse';return}
+  main.innerHTML=`<p><a href="#browse">Back to reports</a></p>
+  <article class="panel">
+    <h1>${esc(r.title)}</h1>
+    <p class="muted">${CATS[r.cat].label}, reported ${ago(r.created)} by ${r.showName&&r.name?esc(r.name):'a neighbor'}</p>
+    <p>${r.status==='fixed'?'Someone says it is fixed. The city has not confirmed this.':'Open. Residents say it is still here.'}</p>
+    ${r.urgent?'<p class="urgent">Reported as urgent. If someone is in danger, call emergency services first.</p>':''}
+    <p>${esc(r.desc)}</p>
+    ${r.photo?`<img class="photo" src="${r.photo}" alt="Photo attached to this report">`:''}
+    <p class="muted">Near ${esc(r.area)}. Location rounded to about 100 m.</p>
+    <div class="actions">
+      <button onclick="doAct('${r.id}','still')">Still there (${r.confirms})</button>
+      <button class="ghost" onclick="doAct('${r.id}','fixed')">Looks fixed</button>
+      <a class="button ghost" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}" target="_blank" rel="noopener">Open in Google Maps</a>
+    </div>
+  </article>
+  <section class="panel"><h2>Timeline</h2>
+    <ol class="timeline">${r.events.map(e=>`<li><span>${esc(e.text)}</span><time>${ago(e.t)}</time></li>`).join('')}</ol>
+    <label for="upd">Add an update</label>
+    <div class="inline"><input id="upd" placeholder="For example: the crew came but left the hole open"><button onclick="doAct('${r.id}','update')">Post update</button></div>
+  </section>
+  <section class="panel"><h2>Report it to the city</h2>
+    <p class="muted">LocalIssue has not sent this to anyone. Copy the summary and use the official channel.</p>
+    <textarea id="sum" rows="6" readonly>${esc(summary(r))}</textarea>
+    <div class="actions"><button onclick="copySum()">Copy summary</button><a class="button ghost" href="${OFFICIAL.url}" target="_blank" rel="noopener">${esc(OFFICIAL.name)}</a></div>
+    <p class="muted">${esc(OFFICIAL.note)}</p>
+  </section>`;
+}
+async function doAct(id,type){
+  try{
+    if(type==='update'){const v=$('upd').value.trim();if(!v)return note('Write an update first.');await act(id,'update',v)}
+    else await act(id,type);
+    detail(id);
+  }catch(e){note(e.message)}
+}
+function copySum(){
+  const t=$('sum');
+  navigator.clipboard.writeText(t.value).then(()=>note('Summary copied.'),()=>{t.select();document.execCommand('copy');note('Summary copied.')});
+}
+
+/* Moderator (demo) */
+function mod(){
+  if(!modToken){
+    main.innerHTML=`<h1>Moderator</h1><form class="panel" onsubmit="event.preventDefault();unlock()"><label for="tok">Moderator token</label><div class="inline"><input id="tok" type="password" autocomplete="off"><button>Open dashboard</button></div><p class="muted">This is a simple demo check. A public version needs proper staff accounts.</p></form>`;
+    return;
+  }
+  api('/api/mod/reports',{headers:{'X-Mod-Token':modToken}}).then(all=>{
+    const vis=all.filter(r=>!r.hidden);
+    main.innerHTML=`<h1>Moderator</h1><p class="muted">${vis.length} visible, ${all.length-vis.length} hidden.</p><div class="rows">${all.map(r=>`<div class="row-item static"><span class="row-title">${esc(r.title)}</span><span class="row-meta">${CATS[r.cat].label}, ${r.joins} joined, ${r.confirms} confirmed${r.hidden?', hidden':''}</span><button class="ghost" onclick="toggleHide('${r.id}',${!r.hidden})">${r.hidden?'Restore':'Hide'}</button></div>`).join('')}</div>`;
+  }).catch(e=>{modToken='';note(e.message);mod()});
+}
+function unlock(){modToken=$('tok').value.trim();mod()}
+function toggleHide(id,hidden){
+  api(`/api/mod/reports/${id}/hidden`,{method:'POST',headers:{'X-Mod-Token':modToken},body:{hidden}}).then(mod).catch(e=>note(e.message));
+}
+
+/* Map page: reports as dots on OpenStreetMap */
+let mapObj=null;
+const gmaps=r=>`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
+function map(){
+  if(mapObj){mapObj.remove();mapObj=null}
+  if(!window.L){main.innerHTML='<div class="notice" role="alert">The map needs an internet connection to load. The list of reports still works.</div>';return}
+  main.innerHTML=`<h1>Reports on the map</h1><p class="lead">Each dot is a reported problem. Tap a dot to see details.</p><div id="map" role="region" aria-label="Map of reported problems"></div><p class="muted">Dark green dots are reports. Orange dots are reports marked urgent. Locations are rounded to about 100 m. Map data from OpenStreetMap.</p>`;
+  mapObj=L.map('map').setView([DEMO.lat,DEMO.lng],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(mapObj);
+  const vis=reports.filter(r=>!r.hidden);
+  vis.forEach(r=>{
+    L.circleMarker([r.lat,r.lng],{radius:10,color:'#fff',weight:2,fillColor:r.urgent?'#B5461C':'#2D6A4F',fillOpacity:1})
+      .bindPopup(`<strong>${esc(r.title)}</strong><br>${CATS[r.cat].label}, ${ago(r.created)}<br><a href="#detail/${r.id}">Open report</a><br><a href="${gmaps(r)}" target="_blank" rel="noopener">Open in Google Maps</a>`)
+      .addTo(mapObj);
+  });
+  if(vis.length)mapObj.fitBounds(vis.map(r=>[r.lat,r.lng]),{padding:[30,30],maxZoom:17});
+}
+
+/* Routing: the URL hash picks the page */
+const pages={browse,report,detail,mod,map};
+async function route(){
+  const[p='browse',id]=location.hash.slice(1).split('/');
+  const page=pages[p]||browse;
+  try{
+    if(page!==mod)await refresh();
+    page(id);
+  }catch(e){
+    main.innerHTML=`<div class="notice" role="alert">We cannot reach the server. Make sure app.py is still running, then refresh the page. (${esc(e.message)})</div>`;
+  }
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
